@@ -29,12 +29,14 @@
 
 | 芯片 | 下载 |
 |------|------|
-| Apple Silicon (M1-M4) | `WordWhiz-v0.0.4-arm64.dmg` |
-| Intel | `WordWhiz-v0.0.4-x86_64.dmg` |
+| Apple Silicon (M1-M4) | `WordWhiz-v0.0.5-arm64.dmg` |
+| Intel | `WordWhiz-v0.0.5-x86_64.dmg` |
 
 首次启动会弹出引导，选择服务商、粘贴 API Key、测试连接，三步完成配置。
 
 > 应用需要辅助功能权限来注册全局快捷键，请在「系统设置 > 隐私与安全性 > 辅助功能」中授权。
+
+> 应用使用 ad-hoc 签名、未经过 Apple 公证，从浏览器下载后首次打开可能被 Gatekeeper 拦截：请右键应用图标选择「打开」，或在「系统设置 > 隐私与安全性」中点击「仍要打开」。
 
 ### 从源码构建
 
@@ -45,6 +47,8 @@ xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release b
 ```
 
 构建产物位于 `~/Library/Developer/Xcode/DerivedData/WordWhiz-*/Build/Products/Release/WordWhiz.app`；也可运行 `./build_dmg.sh` 直接打包 DMG。
+
+工程默认使用 ad-hoc 签名（Sign to Run Locally），这是通过 `SMAppService` 注册系统登录项（开机自启）的前提。
 
 ## ⌨️ 使用流程
 
@@ -66,7 +70,7 @@ xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release b
 
 - **锚定模式** - 面板可钉在当前位置，拖到哪里记在哪里
 - **面板位置** - 屏幕左 / 右 / 居中可选
-- **开机自启**、**Dock 图标显隐**、**优化后自动复制**、**保留历史** 均可开关
+- **开机自启**（默认关闭，开启后注册为系统登录项，可在「系统设置 > 通用 > 登录项」中管理）、**Dock 图标显隐**、**优化后自动复制**、**保留历史** 均可开关
 
 ## 🤖 支持的模型服务
 
@@ -89,6 +93,7 @@ xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release b
 - **全局快捷键**: HotKey (Carbon API)
 - **网络请求**: URLSession + AsyncBytes（SSE 流式响应）
 - **安全存储**: Keychain Services
+- **开机自启**: ServiceManagement / SMAppService（系统登录项）
 
 ## 项目结构
 
