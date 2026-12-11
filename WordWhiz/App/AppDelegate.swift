@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // use dark-mode colors that are visible against our custom dark backgrounds
         NSApp.appearance = NSAppearance(named: .darkAqua)
 
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(settingsViewModel.showDockIcon ? .regular : .accessory)
         NotificationService.shared.requestPermission()
 
         hotkeyService = HotkeyService()

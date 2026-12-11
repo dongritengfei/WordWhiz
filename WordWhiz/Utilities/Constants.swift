@@ -30,7 +30,6 @@ enum Constants {
     static let hasCompletedOnboardingKey = "hasCompletedOnboarding"
     static let hotkeyEnabledKey = "hotkeyEnabled"
     static let hotkeyConfigKey = "hotkeyConfig"
-    static let launchAtLoginKey = "launchAtLogin"
     static let showDockIconKey = "showDockIcon"
     static let autoCopyKey = "autoCopy"
     static let keepHistoryKey = "keepHistory"

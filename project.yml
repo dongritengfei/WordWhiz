@@ -13,8 +13,8 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: ""
-    CODE_SIGNING_REQUIRED: NO
-    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: YES
+    CODE_SIGNING_ALLOWED: YES
 
 packages:
   HotKey:
@@ -38,8 +38,8 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
-        CODE_SIGNING_REQUIRED: NO
-        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: YES
+        CODE_SIGNING_ALLOWED: YES
     dependencies:
       - package: HotKey
     info:
@@ -47,5 +47,5 @@ targets:
       properties:
         LSUIElement: true
         CFBundleDisplayName: WordWhiz
-        CFBundleShortVersionString: "0.0.4"
+        CFBundleShortVersionString: "0.0.5"
         NSAccessibilityUsageDescription: "WordWhiz needs Accessibility permission to read selected text in other applications and register global keyboard shortcuts."

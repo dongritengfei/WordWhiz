@@ -5,21 +5,17 @@ import ServiceManagement
 @MainActor
 final class SettingsViewModel {
     // General settings
+    /// Mirrors the system login-item state. `SMAppService` is the source of truth,
+    /// not UserDefaults, so changes made in System Settings stay in sync.
     var launchAtLogin: Bool {
         didSet {
-            UserDefaults.standard.set(launchAtLogin, forKey: Constants.launchAtLoginKey)
-            do {
-                if launchAtLogin {
-                    try SMAppService.mainApp.register()
-                } else {
-                    try SMAppService.mainApp.unregister()
-                }
-            } catch {
-                // SMAppService may fail in debug/unsigned builds; preference is still saved
-                NSLog("[WordWhiz] SMAppService error: \(error.localizedDescription)")
-            }
+            guard !isInitializing else { return }
+            applyLaunchAtLogin()
         }
     }
+
+    /// Non-nil when the last login-item update failed; shown in General settings.
+    private(set) var launchAtLoginError: String?
 
     var showDockIcon: Bool {
         didSet {
@@ -90,7 +86,7 @@ final class SettingsViewModel {
     private var isInitializing: Bool = true
 
     init() {
-        self.launchAtLogin = UserDefaults.standard.object(forKey: Constants.launchAtLoginKey) as? Bool ?? true
+        self.launchAtLogin = SMAppService.mainApp.status == .enabled
         self.showDockIcon = UserDefaults.standard.object(forKey: Constants.showDockIconKey) as? Bool ?? false
         self.autoCopy = UserDefaults.standard.object(forKey: Constants.autoCopyKey) as? Bool ?? true
         self.keepHistory = UserDefaults.standard.object(forKey: Constants.keepHistoryKey) as? Bool ?? true
@@ -139,6 +135,40 @@ final class SettingsViewModel {
             defaults.set(legacyModel, forKey: modelKey)
         }
         defaults.removeObject(forKey: Constants.legacyModelNameKey)
+    }
+
+    // MARK: - Launch at login
+
+    /// Re-reads the real login-item state, e.g. after the user changes it in System Settings.
+    func syncLaunchAtLoginFromSystem() {
+        let enabled = SMAppService.mainApp.status == .enabled
+        if enabled {
+            launchAtLoginError = nil
+        }
+        guard launchAtLogin != enabled else { return }
+        isInitializing = true
+        launchAtLogin = enabled
+        isInitializing = false
+    }
+
+    private func applyLaunchAtLogin() {
+        launchAtLoginError = nil
+        do {
+            if launchAtLogin {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            NSLog("[WordWhiz] SMAppService error: \(error.localizedDescription)")
+            launchAtLoginError = "登录项设置失败：\(error.localizedDescription)"
+            let actual = SMAppService.mainApp.status == .enabled
+            if launchAtLogin != actual {
+                isInitializing = true
+                launchAtLogin = actual
+                isInitializing = false
+            }
+        }
     }
 
     // MARK: - Actions

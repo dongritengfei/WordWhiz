@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct GeneralSettingsView: View {
@@ -16,6 +17,13 @@ struct GeneralSettingsView: View {
                 Toggle("", isOn: $viewModel.launchAtLogin)
                     .toggleStyle(.switch)
                     .controlSize(.small)
+            }
+
+            if let error = viewModel.launchAtLoginError {
+                Text(error)
+                    .font(.system(size: 11))
+                    .foregroundColor(.red)
+                    .padding(.vertical, 6)
             }
 
             SettingsRow(title: "显示 Dock 图标", description: "在 Dock 中显示应用图标") {
@@ -46,6 +54,12 @@ struct GeneralSettingsView: View {
             }
         }
         .padding(24)
+        .onAppear {
+            viewModel.syncLaunchAtLoginFromSystem()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            viewModel.syncLaunchAtLoginFromSystem()
+        }
     }
 }
 
