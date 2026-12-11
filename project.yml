@@ -47,5 +47,5 @@ targets:
       properties:
         LSUIElement: true
         CFBundleDisplayName: WordWhiz
-        CFBundleShortVersionString: "0.0.5"
+        CFBundleShortVersionString: "0.0.6"
         NSAccessibilityUsageDescription: "WordWhiz needs Accessibility permission to read selected text in other applications and register global keyboard shortcuts."
