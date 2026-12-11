@@ -1,6 +1,12 @@
 import SwiftUI
 
 struct AboutView: View {
+    private var versionText: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        return "Version \(version) (Build \(build))"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
@@ -18,7 +24,7 @@ struct AboutView: View {
                 .foregroundColor(BrandColors.textPrimary)
                 .padding(.top, 16)
 
-            Text("Version 1.0.0 (Build 1)")
+            Text(versionText)
                 .font(.system(size: 13))
                 .foregroundColor(BrandColors.textMuted)
                 .padding(.top, 4)
