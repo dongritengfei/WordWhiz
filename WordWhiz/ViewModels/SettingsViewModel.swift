@@ -17,6 +17,9 @@ final class SettingsViewModel {
     /// Non-nil when the last login-item update failed; shown in General settings.
     private(set) var launchAtLoginError: String?
 
+    /// Non-error hint, e.g. the login item needs approval or runs from a build directory.
+    private(set) var launchAtLoginNotice: String?
+
     var showDockIcon: Bool {
         didSet {
             NSApp.setActivationPolicy(showDockIcon ? .regular : .accessory)
@@ -86,7 +89,8 @@ final class SettingsViewModel {
     private var isInitializing: Bool = true
 
     init() {
-        self.launchAtLogin = SMAppService.mainApp.status == .enabled
+        let loginItemStatus = SMAppService.mainApp.status
+        self.launchAtLogin = loginItemStatus == .enabled || loginItemStatus == .requiresApproval
         self.showDockIcon = UserDefaults.standard.object(forKey: Constants.showDockIconKey) as? Bool ?? false
         self.autoCopy = UserDefaults.standard.object(forKey: Constants.autoCopyKey) as? Bool ?? true
         self.keepHistory = UserDefaults.standard.object(forKey: Constants.keepHistoryKey) as? Bool ?? true
@@ -112,6 +116,15 @@ final class SettingsViewModel {
 
         // Init complete, enable didSet side effects
         isInitializing = false
+
+        switch loginItemStatus {
+        case .enabled:
+            launchAtLoginNotice = Self.bundlePathNotice
+        case .requiresApproval:
+            launchAtLoginNotice = Self.requiresApprovalNotice
+        default:
+            break
+        }
     }
 
     // MARK: - Migration
@@ -139,36 +152,80 @@ final class SettingsViewModel {
 
     // MARK: - Launch at login
 
+    private static let requiresApprovalNotice = "登录项已注册但尚未生效，请在「系统设置 > 通用 > 登录项」中允许 WordWhiz"
+
+    private static var bundlePathNotice: String? {
+        let path = Bundle.main.bundlePath
+        guard path.contains("/DerivedData/") || path.contains("/AppTranslocation/") else { return nil }
+        return "当前应用位于构建或临时目录，重新构建、清理缓存或移动后登录项会失效；建议将 WordWhiz 拖入「应用程序」后再开关一次"
+    }
+
     /// Re-reads the real login-item state, e.g. after the user changes it in System Settings.
     func syncLaunchAtLoginFromSystem() {
-        let enabled = SMAppService.mainApp.status == .enabled
-        if enabled {
+        switch SMAppService.mainApp.status {
+        case .enabled:
             launchAtLoginError = nil
+            launchAtLoginNotice = Self.bundlePathNotice
+            setLaunchAtLoginSilently(true)
+        case .requiresApproval:
+            launchAtLoginError = nil
+            launchAtLoginNotice = Self.requiresApprovalNotice
+            setLaunchAtLoginSilently(true)
+        case .notRegistered, .notFound:
+            launchAtLoginError = nil
+            launchAtLoginNotice = nil
+            setLaunchAtLoginSilently(false)
+        @unknown default:
+            setLaunchAtLoginSilently(false)
         }
-        guard launchAtLogin != enabled else { return }
-        isInitializing = true
-        launchAtLogin = enabled
-        isInitializing = false
     }
 
     private func applyLaunchAtLogin() {
         launchAtLoginError = nil
+        let statusBefore = SMAppService.mainApp.status
         do {
             if launchAtLogin {
                 try SMAppService.mainApp.register()
-            } else {
+            } else if statusBefore == .enabled || statusBefore == .requiresApproval {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
             NSLog("[WordWhiz] SMAppService error: \(error.localizedDescription)")
             launchAtLoginError = "登录项设置失败：\(error.localizedDescription)"
-            let actual = SMAppService.mainApp.status == .enabled
-            if launchAtLogin != actual {
-                isInitializing = true
-                launchAtLogin = actual
-                isInitializing = false
-            }
         }
+        refreshLaunchAtLoginState(afterAttempting: launchAtLogin)
+    }
+
+    /// `register()` can succeed while the item still waits in `.requiresApproval`,
+    /// so the system status — not the absence of a thrown error — decides the UI state.
+    private func refreshLaunchAtLoginState(afterAttempting enable: Bool) {
+        let status = SMAppService.mainApp.status
+        NSLog("[WordWhiz] SMAppService status: \(status.rawValue), bundle: \(Bundle.main.bundlePath)")
+        switch status {
+        case .enabled:
+            launchAtLoginNotice = Self.bundlePathNotice
+            setLaunchAtLoginSilently(true)
+        case .requiresApproval:
+            launchAtLoginNotice = Self.requiresApprovalNotice
+            setLaunchAtLoginSilently(true)
+            SMAppService.openSystemSettingsLoginItems()
+        case .notRegistered, .notFound:
+            launchAtLoginNotice = nil
+            setLaunchAtLoginSilently(false)
+            if enable && launchAtLoginError == nil {
+                launchAtLoginError = "登录项未生效，请重试"
+            }
+        @unknown default:
+            launchAtLoginNotice = nil
+            setLaunchAtLoginSilently(false)
+        }
+    }
+
+    private func setLaunchAtLoginSilently(_ value: Bool) {
+        guard launchAtLogin != value else { return }
+        isInitializing = true
+        launchAtLogin = value
+        isInitializing = false
     }
 
     // MARK: - Actions

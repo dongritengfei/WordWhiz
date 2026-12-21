@@ -19,6 +19,13 @@ struct GeneralSettingsView: View {
                     .controlSize(.small)
             }
 
+            if let notice = viewModel.launchAtLoginNotice {
+                Text(notice)
+                    .font(.system(size: 11))
+                    .foregroundColor(.orange)
+                    .padding(.vertical, 6)
+            }
+
             if let error = viewModel.launchAtLoginError {
                 Text(error)
                     .font(.system(size: 11))
