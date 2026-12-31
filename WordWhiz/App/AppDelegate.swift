@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static var shared: AppDelegate?
 
     let panelViewModel = PanelViewModel()
@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private(set) var hotkeyService: HotkeyService?
     private var panelWindowService: PanelWindowService?
+    private var promptUpdateWindow: NSWindow?
+    private var hasResolvedPromptUpdate = false
 
     /// Whether accessibility permission has been granted (observable for menu bar UI)
     var accessibilityGranted: Bool = false
@@ -46,7 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let modelContext = ModelContext(modelContainer)
         panelViewModel.modelContext = modelContext
+        let existingPromptCount = (try? modelContext.fetchCount(FetchDescriptor<CustomPrompt>())) ?? 0
         panelViewModel.loadCustomPrompts()
+        if existingPromptCount == 0 {
+            UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+        }
 
         // Observe hotkey trigger
         NotificationCenter.default.addObserver(
@@ -94,7 +100,121 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 self.openOnboarding()
             }
+        } else if existingPromptCount > 0,
+                  UserDefaults.standard.integer(forKey: Constants.defaultPromptsRevisionKey) < Constants.defaultPromptsRevision {
+            presentPromptUpdateIfNeeded(modelContext: modelContext)
         }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, window === promptUpdateWindow else { return }
+        if !hasResolvedPromptUpdate {
+            hasResolvedPromptUpdate = true
+            UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+        }
+        promptUpdateWindow = nil
+    }
+
+    private func presentPromptUpdateIfNeeded(modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<CustomPrompt>(
+            sortBy: [SortDescriptor(\.sortOrder)]
+        )
+        let localPrompts = (try? modelContext.fetch(descriptor)) ?? []
+        let items = buildPromptUpdateItems(localPrompts: localPrompts)
+
+        guard items.contains(where: { $0.isSelectable }) else {
+            UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+            return
+        }
+
+        hasResolvedPromptUpdate = false
+        let contentView = PromptUpdateView(
+            items: items,
+            onApply: { [weak self] selected in
+                self?.applyPromptUpdate(selected: selected, modelContext: modelContext)
+            },
+            onSkip: { [weak self] in
+                self?.skipPromptUpdate()
+            }
+        )
+        .preferredColorScheme(.dark)
+
+        let window = NSWindow(contentViewController: NSHostingController(rootView: contentView))
+        window.title = "内置指令更新"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.center()
+        promptUpdateWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func buildPromptUpdateItems(localPrompts: [CustomPrompt]) -> [PromptUpdateItem] {
+        Constants.defaultPrompts.map { item in
+            if let local = localPrompts.first(where: { $0.name == item.name }) {
+                if local.promptTemplate == item.template {
+                    return PromptUpdateItem(
+                        id: item.name,
+                        name: item.name,
+                        template: item.template,
+                        status: .unchanged,
+                        isSelectedByDefault: false
+                    )
+                }
+                let isUntouchedLegacy = Constants.legacyPromptTemplates[item.name]?.contains(local.promptTemplate) ?? false
+                return PromptUpdateItem(
+                    id: item.name,
+                    name: item.name,
+                    template: item.template,
+                    status: .changed,
+                    isSelectedByDefault: isUntouchedLegacy
+                )
+            }
+            return PromptUpdateItem(
+                id: item.name,
+                name: item.name,
+                template: item.template,
+                status: .new,
+                isSelectedByDefault: true
+            )
+        }
+    }
+
+    private func applyPromptUpdate(selected: [PromptUpdateItem], modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<CustomPrompt>(
+            sortBy: [SortDescriptor(\.sortOrder)]
+        )
+        let localPrompts = (try? modelContext.fetch(descriptor)) ?? []
+        var nextSortOrder = (localPrompts.map(\.sortOrder).max() ?? -1) + 1
+
+        for item in selected {
+            if let existing = localPrompts.first(where: { $0.name == item.name }) {
+                existing.promptTemplate = item.template
+                existing.updatedAt = Date()
+            } else {
+                modelContext.insert(
+                    CustomPrompt(
+                        name: item.name,
+                        promptTemplate: item.template,
+                        sortOrder: nextSortOrder
+                    )
+                )
+                nextSortOrder += 1
+            }
+        }
+
+        try? modelContext.save()
+        hasResolvedPromptUpdate = true
+        UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+        panelViewModel.loadCustomPrompts()
+        promptUpdateWindow?.close()
+    }
+
+    private func skipPromptUpdate() {
+        hasResolvedPromptUpdate = true
+        UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+        promptUpdateWindow?.close()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

@@ -28,6 +28,7 @@ enum Constants {
 
     // UserDefaults keys
     static let hasCompletedOnboardingKey = "hasCompletedOnboarding"
+    static let defaultPromptsRevisionKey = "defaultPromptsRevision"
     static let hotkeyEnabledKey = "hotkeyEnabled"
     static let hotkeyConfigKey = "hotkeyConfig"
     static let showDockIconKey = "showDockIcon"
@@ -49,6 +50,16 @@ enum Constants {
     static func modelNameKey(provider: String) -> String { "\(legacyModelNameKey).\(provider)" }
 
     // Default prompt templates (single source for first-launch seeding)
+    /// Bump when `defaultPrompts` changes so existing installs are offered the new content.
+    static let defaultPromptsRevision = 2
+
+    /// Built-in templates shipped by earlier releases, used to recognize untouched defaults.
+    static let legacyPromptTemplates: [String: [String]] = [
+        "🌍 翻译": [
+            "你是一位专业的翻译专家。请自动检测源语言：如果原文是中文则翻译为英文，如果原文是英文则翻译为中文。输出仅包含翻译后的文本，不需要解释。\n\n需处理的文本：{{text}}"
+        ]
+    ]
+
     static let defaultPrompts: [(name: String, template: String, sortOrder: Int)] = [
         (
             "✨ 润色",

@@ -55,7 +55,7 @@ final class SettingsViewModel {
     // API Key (not stored in this object — use KeychainService directly)
     var apiKey: String = "" {
         didSet {
-            guard !isInitializing else { return }
+            guard !isInitializing, !isReloadingAPIKey else { return }
             let key = "apikey.\(llmProvider.rawValue)"
             if apiKey.isEmpty {
                 try? KeychainService.shared.delete(key: key)
@@ -87,6 +87,8 @@ final class SettingsViewModel {
 
     // Flag to prevent Keychain writes during init
     private var isInitializing: Bool = true
+    private var isReloadingAPIKey = false
+    private var hasLoadedStoredAPIKey = false
 
     init() {
         let loginItemStatus = SMAppService.mainApp.status
@@ -110,9 +112,9 @@ final class SettingsViewModel {
 
         self.hotkeyEnabled = UserDefaults.standard.object(forKey: Constants.hotkeyEnabledKey) as? Bool ?? true
 
-        // Load API key from Keychain
-        let apiKeyKey = "apikey.\(self.llmProvider.rawValue)"
-        self.apiKey = KeychainService.shared.loadOrNil(key: apiKeyKey) ?? ""
+        // API key is loaded lazily from Keychain when settings are opened, so
+        // startup dialogs aren't blocked by a Keychain authorization prompt.
+        self.apiKey = ""
 
         // Init complete, enable didSet side effects
         isInitializing = false
@@ -230,8 +232,16 @@ final class SettingsViewModel {
 
     // MARK: - Actions
 
+    func loadStoredAPIKeyIfNeeded() {
+        guard !hasLoadedStoredAPIKey else { return }
+        hasLoadedStoredAPIKey = true
+        loadAPIKeyForCurrentProvider()
+    }
+
     func loadAPIKeyForCurrentProvider() {
         let key = "apikey.\(llmProvider.rawValue)"
+        isReloadingAPIKey = true
+        defer { isReloadingAPIKey = false }
         apiKey = KeychainService.shared.loadOrNil(key: key) ?? ""
     }
 

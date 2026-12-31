@@ -207,9 +207,13 @@ final class PanelViewModel {
         )
         do {
             customPrompts = try modelContext.fetch(descriptor)
-            // Select first prompt by default if none selected
-            if selectedPrompt == nil && !customPrompts.isEmpty {
-                selectedPrompt = customPrompts.first
+            // Keep the selected prompt pointing at the refreshed model object
+            if let current = selectedPrompt {
+                if let refreshed = customPrompts.first(where: { $0.id == current.id }) {
+                    selectedPrompt = refreshed
+                }
+            } else if let first = customPrompts.first {
+                selectedPrompt = first
             }
         } catch {
             customPrompts = []

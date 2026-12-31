@@ -55,5 +55,8 @@ struct SettingsWindowView: View {
         }
         .background(BrandColors.bgPanel)
         .frame(width: 640, height: 520)
+        .onAppear {
+            viewModel.loadStoredAPIKeyIfNeeded()
+        }
     }
 }

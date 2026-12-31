@@ -29,17 +29,19 @@
 
 | 芯片 | 下载 |
 |------|------|
-| Apple Silicon (M1-M4) | `WordWhiz-v0.0.9-arm64.dmg` |
-| Intel | `WordWhiz-v0.0.9-x86_64.dmg` |
+| Apple Silicon (M1-M4) | `WordWhiz-v0.0.10-arm64.dmg` |
+| Intel | `WordWhiz-v0.0.10-x86_64.dmg` |
 
 首次启动会弹出引导，选择服务商、粘贴 API Key、测试连接，三步完成配置。
+
+> 从旧版本升级时，若检测到本地已有指令，启动后会弹出「内置指令有更新」窗口，可查看安装包内置指令的名称与完整提示词，并逐条勾选要覆盖或新增的指令；本地没有指令时不会出现该窗口。升级后首次打开设置页，若系统弹出钥匙串访问授权提示，请点击「始终允许」。
 
 > 应用需要辅助功能权限来注册全局快捷键，请在「系统设置 > 隐私与安全性 > 辅助功能」中授权。
 
 > 发布版使用 ad-hoc 签名、未经过 Apple 公证，从浏览器下载的 DMG 带有隔离属性，会被 Gatekeeper 拦截。**先执行一条命令去掉 DMG 的隔离属性**，再双击挂载、拖入「应用程序」，之后直接打开即可，不会再弹 Gatekeeper 提示：
 >
 > ```bash
-> xattr -d com.apple.quarantine ~/Downloads/WordWhiz-v0.0.9-*.dmg
+> xattr -d com.apple.quarantine ~/Downloads/WordWhiz-v0.0.10-*.dmg
 > ```
 >
 > 如果已经拖入「应用程序」且被拦截，可对应用本身执行 `xattr -dr com.apple.quarantine /Applications/WordWhiz.app`。不使用命令时，需在「系统设置 > 隐私与安全性」中分别对 DMG 和 WordWhiz 点击「仍要打开」（macOS 15 起右键「打开」不再能绕过）。
@@ -60,7 +62,7 @@ xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release b
 
 1. **复制文本** - 在任意应用中选中文字，`⌘C`
 2. **唤出面板** - 按 `⌃Z`，面板自动读取剪贴板并开始优化
-3. **切换指令** - `⌘1-6` 换指令即时重新生成；`⌘R` 对同一指令重新生成；生成中可随时停止
+3. **切换指令** - `⌘1-7` 换指令即时重新生成；`⌘R` 对同一指令重新生成；生成中可随时停止
 4. **取用结果** - 生成完成后结果已自动复制到剪贴板（默认开启，可在设置关闭），直接 `⌘V` 粘贴回目标位置
 
 ### 快捷键

@@ -33,6 +33,7 @@
 		782EB481DA59EB8917E65036 /* ResultSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DFEE30223A2F2E01124C45 /* ResultSectionView.swift */; };
 		7AF2F912DFDB277881EE9F27 /* WindowOpenerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AEA28EB3946DA4067C1CF98 /* WindowOpenerView.swift */; };
 		82D961B5B3A6C042C8612603 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C50E4CC548118240A170552 /* GeneralSettingsView.swift */; };
+		88177CC3465C1704B35B30E8 /* PromptUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DD120083316ABCBB428001 /* PromptUpdateView.swift */; };
 		8989CFE2B4E9E8B08C05571F /* APIConfigStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E208451FCBA258AB7442E3DD /* APIConfigStepView.swift */; };
 		8A07AABE959AB264793AF707 /* OpenAIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A72DF67A0B86C9401E6D17 /* OpenAIProvider.swift */; };
 		8FA82FABD0B8134E63C2C578 /* CustomPromptsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140F3FA640BE900D8DA0FADD /* CustomPromptsView.swift */; };
@@ -91,6 +92,7 @@
 		A84B439044C6149E898A60A8 /* CustomPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomPrompt.swift; sourceTree = "<group>"; };
 		AE0FC32AE1A97528CCB84DF0 /* WordWhiz.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WordWhiz.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7BC6100A6BDD85866241764 /* LLMProviderProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMProviderProtocol.swift; sourceTree = "<group>"; };
+		C4DD120083316ABCBB428001 /* PromptUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromptUpdateView.swift; sourceTree = "<group>"; };
 		D0A5DFA0851966C74DFD9BC2 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
 		D77DFEEAA8A4E7D8DD71082C /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		D96215C0F7528AC1065BA7E4 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMService.swift; sourceTree = "<group>"; };
@@ -266,6 +268,7 @@
 			children = (
 				E208451FCBA258AB7442E3DD /* APIConfigStepView.swift */,
 				364877C4883FE232F1526386 /* OnboardingView.swift */,
+				C4DD120083316ABCBB428001 /* PromptUpdateView.swift */,
 				9A777C07E935EB4499AACC43 /* WelcomeStepView.swift */,
 			);
 			path = Onboarding;
@@ -405,6 +408,7 @@
 				AB043D568694B6C728BC0FFD /* PanelViewModel.swift in Sources */,
 				2DFD84B95B08A54C2B4EFB56 /* PanelWindowService.swift in Sources */,
 				407978F2C24F659AB075FFEF /* PromptEditorView.swift in Sources */,
+				88177CC3465C1704B35B30E8 /* PromptUpdateView.swift in Sources */,
 				782EB481DA59EB8917E65036 /* ResultSectionView.swift in Sources */,
 				BE69C3ACD4C6C07B1779E402 /* SSEParser.swift in Sources */,
 				963807145FDFA83916D0FADD /* SettingsViewModel.swift in Sources */,

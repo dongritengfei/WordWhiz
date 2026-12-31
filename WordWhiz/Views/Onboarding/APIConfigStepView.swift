@@ -94,5 +94,8 @@ struct APIConfigStepView: View {
             Spacer()
         }
         .padding(40)
+        .onAppear {
+            settingsVM.loadStoredAPIKeyIfNeeded()
+        }
     }
 }
