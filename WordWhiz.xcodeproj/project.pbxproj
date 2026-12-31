@@ -37,6 +37,7 @@
 		8989CFE2B4E9E8B08C05571F /* APIConfigStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E208451FCBA258AB7442E3DD /* APIConfigStepView.swift */; };
 		8A07AABE959AB264793AF707 /* OpenAIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A72DF67A0B86C9401E6D17 /* OpenAIProvider.swift */; };
 		8FA82FABD0B8134E63C2C578 /* CustomPromptsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140F3FA640BE900D8DA0FADD /* CustomPromptsView.swift */; };
+		92F3DACD9802DED342042B21 /* DefaultPromptsStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7780D60DD5F5823CFE491BB4 /* DefaultPromptsStepView.swift */; };
 		96365B1412E86205612BB000 /* AnthropicProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157FA3C0365B589F3B8ADFAA /* AnthropicProvider.swift */; };
 		963807145FDFA83916D0FADD /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE6C6211FF2F023BB15FE94 /* SettingsViewModel.swift */; };
 		A538FBBFA2978A914F004E8B /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF2E179725DD6743A4C0C457 /* NotificationService.swift */; };
@@ -81,6 +82,7 @@
 		6AEA28EB3946DA4067C1CF98 /* WindowOpenerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowOpenerView.swift; sourceTree = "<group>"; };
 		73DFEE30223A2F2E01124C45 /* ResultSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultSectionView.swift; sourceTree = "<group>"; };
 		76A106FE43641FFD28CF2771 /* PanelWindowService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelWindowService.swift; sourceTree = "<group>"; };
+		7780D60DD5F5823CFE491BB4 /* DefaultPromptsStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultPromptsStepView.swift; sourceTree = "<group>"; };
 		77F2A2D1AF4094956E5A2241 /* OptimizationPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptimizationPanelView.swift; sourceTree = "<group>"; };
 		865F601AFAD5A9397F83BE17 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		8C03A455E6B9187DE16D3EA1 /* APISettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APISettingsView.swift; sourceTree = "<group>"; };
@@ -267,6 +269,7 @@
 			isa = PBXGroup;
 			children = (
 				E208451FCBA258AB7442E3DD /* APIConfigStepView.swift */,
+				7780D60DD5F5823CFE491BB4 /* DefaultPromptsStepView.swift */,
 				364877C4883FE232F1526386 /* OnboardingView.swift */,
 				C4DD120083316ABCBB428001 /* PromptUpdateView.swift */,
 				9A777C07E935EB4499AACC43 /* WelcomeStepView.swift */,
@@ -387,6 +390,7 @@
 				D64833C4627C2DFCDFEAA730 /* Constants.swift in Sources */,
 				231301788876D38DBA4E378B /* CustomPrompt.swift in Sources */,
 				8FA82FABD0B8134E63C2C578 /* CustomPromptsView.swift in Sources */,
+				92F3DACD9802DED342042B21 /* DefaultPromptsStepView.swift in Sources */,
 				82D961B5B3A6C042C8612603 /* GeneralSettingsView.swift in Sources */,
 				138E1B6E39E9A5C35DF389E9 /* HistorySettingsView.swift in Sources */,
 				543B6BCCDCB0734F3E73DAB8 /* HistoryViewModel.swift in Sources */,

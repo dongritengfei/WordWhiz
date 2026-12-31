@@ -196,12 +196,6 @@ final class PanelViewModel {
     func loadCustomPrompts() {
         guard let modelContext else { return }
 
-        // Seed default prompts on first launch (count avoids fetching all rows)
-        let checkDescriptor = FetchDescriptor<CustomPrompt>()
-        if (try? modelContext.fetchCount(checkDescriptor)) == 0 {
-            seedDefaultPrompts(into: modelContext)
-        }
-
         let descriptor = FetchDescriptor<CustomPrompt>(
             sortBy: [SortDescriptor(\.sortOrder)]
         )
@@ -218,19 +212,6 @@ final class PanelViewModel {
         } catch {
             customPrompts = []
         }
-    }
-
-    private func seedDefaultPrompts(into modelContext: ModelContext) {
-        for item in Constants.defaultPrompts {
-            let prompt = CustomPrompt(
-                name: item.name,
-                promptTemplate: item.template,
-                sortOrder: item.sortOrder
-            )
-            modelContext.insert(prompt)
-        }
-
-        try? modelContext.save()
     }
 
     // MARK: - Private

@@ -29,10 +29,10 @@
 
 | 芯片 | 下载 |
 |------|------|
-| Apple Silicon (M1-M4) | `WordWhiz-v0.0.10-arm64.dmg` |
-| Intel | `WordWhiz-v0.0.10-x86_64.dmg` |
+| Apple Silicon (M1-M4) | `WordWhiz-v0.0.11-arm64.dmg` |
+| Intel | `WordWhiz-v0.0.11-x86_64.dmg` |
 
-首次启动会弹出引导，选择服务商、粘贴 API Key、测试连接，三步完成配置。
+首次启动会弹出引导：本地没有指令时，会先展示全部内置指令的名称与提示词，可勾选需要新增的指令；随后选择服务商、粘贴 API Key、测试连接，完成配置。
 
 > 从旧版本升级时，若检测到本地已有指令，启动后会弹出「内置指令有更新」窗口，可查看安装包内置指令的名称与完整提示词，并逐条勾选要覆盖或新增的指令；本地没有指令时不会出现该窗口。升级后首次打开设置页，若系统弹出钥匙串访问授权提示，请点击「始终允许」。
 
@@ -41,7 +41,7 @@
 > 发布版使用 ad-hoc 签名、未经过 Apple 公证，从浏览器下载的 DMG 带有隔离属性，会被 Gatekeeper 拦截。**先执行一条命令去掉 DMG 的隔离属性**，再双击挂载、拖入「应用程序」，之后直接打开即可，不会再弹 Gatekeeper 提示：
 >
 > ```bash
-> xattr -d com.apple.quarantine ~/Downloads/WordWhiz-v0.0.10-*.dmg
+> xattr -d com.apple.quarantine ~/Downloads/WordWhiz-v0.0.11-*.dmg
 > ```
 >
 > 如果已经拖入「应用程序」且被拦截，可对应用本身执行 `xattr -dr com.apple.quarantine /Applications/WordWhiz.app`。不使用命令时，需在「系统设置 > 隐私与安全性」中分别对 DMG 和 WordWhiz 点击「仍要打开」（macOS 15 起右键「打开」不再能绕过）。

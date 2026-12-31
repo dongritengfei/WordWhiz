@@ -50,9 +50,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panelViewModel.modelContext = modelContext
         let existingPromptCount = (try? modelContext.fetchCount(FetchDescriptor<CustomPrompt>())) ?? 0
         panelViewModel.loadCustomPrompts()
-        if existingPromptCount == 0 {
-            UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
-        }
 
         // Observe hotkey trigger
         NotificationCenter.default.addObserver(
@@ -96,6 +93,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         let hasCompletedOnboarding = UserDefaults.standard.bool(forKey: Constants.hasCompletedOnboardingKey)
         if !hasCompletedOnboarding {
+            let needsPromptSelection = existingPromptCount == 0
+            onboardingViewModel.configure(includeDefaultPromptsStep: needsPromptSelection)
+            if needsPromptSelection {
+                onboardingViewModel.onCompletePromptSelection = { [weak self] selected in
+                    self?.insertOnboardingPrompts(selected, modelContext: modelContext)
+                }
+            }
             needsOnboarding = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 self.openOnboarding()
@@ -104,6 +108,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                   UserDefaults.standard.integer(forKey: Constants.defaultPromptsRevisionKey) < Constants.defaultPromptsRevision {
             presentPromptUpdateIfNeeded(modelContext: modelContext)
         }
+    }
+
+    private func insertOnboardingPrompts(_ selectedNames: Set<String>, modelContext: ModelContext) {
+        let existingCount = (try? modelContext.fetchCount(FetchDescriptor<CustomPrompt>())) ?? 0
+        if existingCount == 0 {
+            let selectedItems = Constants.defaultPrompts.filter { selectedNames.contains($0.name) }
+            for (index, item) in selectedItems.enumerated() {
+                modelContext.insert(
+                    CustomPrompt(
+                        name: item.name,
+                        promptTemplate: item.template,
+                        sortOrder: index
+                    )
+                )
+            }
+            try? modelContext.save()
+        }
+        UserDefaults.standard.set(Constants.defaultPromptsRevision, forKey: Constants.defaultPromptsRevisionKey)
+        panelViewModel.loadCustomPrompts()
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -270,7 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.styleMask = [.titled, .closable, .fullSizeContentView]
-        window.setContentSize(NSSize(width: 520, height: 520))
+        window.setContentSize(NSSize(width: 580, height: 640))
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

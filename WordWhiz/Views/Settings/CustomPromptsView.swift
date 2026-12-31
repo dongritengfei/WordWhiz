@@ -86,7 +86,6 @@ struct CustomPromptsView: View {
             )
         }
         .onAppear {
-            initializeDefaultPromptsIfNeeded()
             refreshPrompts()
         }
     }
@@ -100,26 +99,6 @@ struct CustomPromptsView: View {
         } catch {
             prompts = []
         }
-    }
-
-    /// Initialize default prompts on first launch
-    private func initializeDefaultPromptsIfNeeded() {
-        let descriptor = FetchDescriptor<CustomPrompt>()
-        if let existing = try? modelContext.fetch(descriptor), !existing.isEmpty {
-            return
-        }
-
-        // Create default prompts
-        for item in Constants.defaultPrompts {
-            let prompt = CustomPrompt(
-                name: item.name,
-                promptTemplate: item.template,
-                sortOrder: item.sortOrder
-            )
-            modelContext.insert(prompt)
-        }
-
-        try? modelContext.save()
     }
 
     private func addPrompt(name: String, template: String) {

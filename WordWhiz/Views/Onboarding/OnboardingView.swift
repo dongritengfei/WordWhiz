@@ -8,10 +8,12 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             // Step content
             Group {
-                switch viewModel.currentStep {
-                case 0:
+                switch viewModel.currentStepKind {
+                case .welcome:
                     WelcomeStepView()
-                default:
+                case .defaultPrompts:
+                    DefaultPromptsStepView()
+                case .apiConfig:
                     APIConfigStepView()
                 }
             }

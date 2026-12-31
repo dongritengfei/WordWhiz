@@ -33,7 +33,7 @@ struct WordWhizApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
-        .defaultSize(width: 520, height: 420)
+        .defaultSize(width: 580, height: 640)
 
         WindowGroup("Settings", id: "settings") {
             SettingsWindowView()
