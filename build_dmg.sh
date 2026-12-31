@@ -3,16 +3,25 @@ set -e
 
 APP_NAME="WordWhiz"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-DMG_NAME="${APP_NAME}.dmg"
-TEMP_DMG="${APP_NAME}_temp.dmg"
+ARCH="${1:-$(uname -m)}"
+if [ "${ARCH}" != "arm64" ] && [ "${ARCH}" != "x86_64" ]; then
+    echo "错误：不支持的架构 ${ARCH}（可选 arm64 / x86_64）"
+    exit 1
+fi
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${SCRIPT_DIR}/WordWhiz/Resources/Info.plist")
+DMG_NAME="${APP_NAME}-v${VERSION}-${ARCH}.dmg"
+TEMP_DMG="${APP_NAME}-v${VERSION}-${ARCH}_temp.dmg"
 ICON_ICNS="${SCRIPT_DIR}/WordWhiz.icns"
+
+APP_BINARY="Contents/MacOS/${APP_NAME}"
 
 # 默认使用 Release 构建
 APP_PATH="${SCRIPT_DIR}/DerivedData/Build/Products/Release/${APP_NAME}.app"
-if [ ! -d "${APP_PATH}" ] || [ ! -f "${APP_PATH}/Contents/Resources/Assets.car" ]; then
-    echo "=== 执行 Release 构建 ==="
+BUILT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${APP_PATH}/Contents/Info.plist" 2>/dev/null || true)
+if [ ! -d "${APP_PATH}" ] || [ ! -f "${APP_PATH}/Contents/Resources/Assets.car" ] || [ "${BUILT_VERSION}" != "${VERSION}" ] || [ "$(lipo -archs "${APP_PATH}/${APP_BINARY}" 2>/dev/null)" != "${ARCH}" ]; then
+    echo "=== 执行 Release 构建 (${ARCH}) ==="
     xcodebuild -project "${SCRIPT_DIR}/WordWhiz.xcodeproj" -scheme WordWhiz -configuration Release \
-        -derivedDataPath "${SCRIPT_DIR}/DerivedData" build 2>&1 | tail -5
+        -derivedDataPath "${SCRIPT_DIR}/DerivedData" ARCHS="${ARCH}" ONLY_ACTIVE_ARCH=NO build 2>&1 | tail -5
 fi
 
 # 回退到 Debug（仅当 Release 构建失败时）
@@ -25,13 +34,25 @@ fi
 
 if [ ! -d "${APP_PATH}" ]; then
     echo "错误：找不到构建产物 ${APP_PATH}"
-    echo "请先运行: xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release -derivedDataPath ./DerivedData build"
+    echo "请先运行: xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release -derivedDataPath ./DerivedData ARCHS=${ARCH} ONLY_ACTIVE_ARCH=NO build"
     exit 1
 fi
 
 # 验证构建产物包含图标资源
 if [ ! -f "${APP_PATH}/Contents/Resources/Assets.car" ]; then
     echo "错误：构建产物缺少 Assets.car 图标资源"
+    exit 1
+fi
+
+if [ "$(lipo -archs "${APP_PATH}/${APP_BINARY}" 2>/dev/null)" != "${ARCH}" ]; then
+    echo "错误：构建产物架构与目标架构 ${ARCH} 不一致"
+    exit 1
+fi
+
+# 校验应用签名（macOS 14+ 拒绝未签名应用）
+echo "=== 校验应用签名 ==="
+if ! codesign --verify --deep --strict "${APP_PATH}"; then
+    echo "错误：${APP_PATH} 签名校验失败"
     exit 1
 fi
 
@@ -84,9 +105,15 @@ osascript -l JavaScript <<JXAEOF
 ObjC.import('Cocoa');
 var image = $.NSImage.alloc.initWithContentsOfFile('${ICON_ICNS}');
 var ws = $.NSWorkspace.sharedWorkspace;
-ws.setIconForFileOptions(image, '$(pwd)/${DMG_NAME}', 0);
+ws.setIconForFileOptions(image, '${SCRIPT_DIR}/${DMG_NAME}', 0);
 JXAEOF
 
+# DMG 本身也做 ad-hoc 签名：下载后先 xattr -d com.apple.quarantine 去掉隔离属性，
+# 再双击挂载即可正常安装，无需 Gatekeeper 弹窗
+echo "=== ad-hoc 签名 DMG ==="
+codesign --force --sign - "${DMG_NAME}"
+codesign --verify --verbose=2 "${DMG_NAME}"
+
 echo "=== 完成 ==="
-echo "DMG 文件: $(pwd)/${DMG_NAME}"
-ls -lh "${DMG_NAME}"
+echo "DMG 文件: ${SCRIPT_DIR}/${DMG_NAME}"
+ls -lh "${SCRIPT_DIR}/${DMG_NAME}"

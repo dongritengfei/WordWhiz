@@ -29,14 +29,20 @@
 
 | 芯片 | 下载 |
 |------|------|
-| Apple Silicon (M1-M4) | `WordWhiz-v0.0.8-arm64.dmg` |
-| Intel | `WordWhiz-v0.0.8-x86_64.dmg` |
+| Apple Silicon (M1-M4) | `WordWhiz-v0.0.9-arm64.dmg` |
+| Intel | `WordWhiz-v0.0.9-x86_64.dmg` |
 
 首次启动会弹出引导，选择服务商、粘贴 API Key、测试连接，三步完成配置。
 
 > 应用需要辅助功能权限来注册全局快捷键，请在「系统设置 > 隐私与安全性 > 辅助功能」中授权。
 
-> 应用使用 ad-hoc 签名、未经过 Apple 公证，从浏览器下载后首次打开可能被 Gatekeeper 拦截：请右键应用图标选择「打开」，或在「系统设置 > 隐私与安全性」中点击「仍要打开」。
+> 发布版使用 ad-hoc 签名、未经过 Apple 公证，从浏览器下载的 DMG 带有隔离属性，会被 Gatekeeper 拦截。**先执行一条命令去掉 DMG 的隔离属性**，再双击挂载、拖入「应用程序」，之后直接打开即可，不会再弹 Gatekeeper 提示：
+>
+> ```bash
+> xattr -d com.apple.quarantine ~/Downloads/WordWhiz-v0.0.9-*.dmg
+> ```
+>
+> 如果已经拖入「应用程序」且被拦截，可对应用本身执行 `xattr -dr com.apple.quarantine /Applications/WordWhiz.app`。不使用命令时，需在「系统设置 > 隐私与安全性」中分别对 DMG 和 WordWhiz 点击「仍要打开」（macOS 15 起右键「打开」不再能绕过）。
 
 ### 从源码构建
 
@@ -46,9 +52,9 @@ cd WordWhiz
 xcodebuild -project WordWhiz.xcodeproj -scheme WordWhiz -configuration Release build
 ```
 
-构建产物位于 `~/Library/Developer/Xcode/DerivedData/WordWhiz-*/Build/Products/Release/WordWhiz.app`；也可运行 `./build_dmg.sh` 直接打包 DMG。
+构建产物位于 `~/Library/Developer/Xcode/DerivedData/WordWhiz-*/Build/Products/Release/WordWhiz.app`；也可运行 `./build_dmg.sh arm64` 或 `./build_dmg.sh x86_64` 直接打包对应架构的 DMG，产物名为 `WordWhiz-v<版本>-<架构>.dmg`。
 
-工程默认使用 ad-hoc 签名（Sign to Run Locally），这是通过 `SMAppService` 注册系统登录项（开机自启）的前提。
+工程默认使用 ad-hoc 签名（Sign to Run Locally），这是通过 `SMAppService` 注册系统登录项（开机自启）的前提；`./build_dmg.sh` 还会校验应用签名，并对生成的 DMG 做 ad-hoc 签名。
 
 ## ⌨️ 使用流程
 
